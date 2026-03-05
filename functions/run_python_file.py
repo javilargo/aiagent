@@ -1,4 +1,5 @@
 import os
+import subprocess
 
 def run_python_file(working_directory, file_path, args=None):
     try:
@@ -12,16 +13,29 @@ def run_python_file(working_directory, file_path, args=None):
         if not os.path.isfile(target_file):
            return f'Error: "{file_path}" does not exist or is not a regular file' 
 
-        if file_path[:-3] != ".py":
+        if not file_path.endswith('.py'):
             return f'Error: "{file_path}" is not a Python file'
-        os.makedirs(os.path.dirname(target_file), exist_ok=True)
+        
+        command = ["python", target_file]
+        if args != None:
+            command.extend(args)
 
+        subprocess_result = subprocess.run(command, capture_output=True, cwd=working_dir_abs, timeout=30, text=True)
+        
+        output = ""
+        
+        if subprocess_result.returncode != 0:
+            output += f'Process exited with code {subprocess_result.returncode}\n'
+              
+        if subprocess_result.stdout:
+            output += f'STDOUT: {subprocess_result.stdout}\n'  
+        
+        if subprocess_result.stderr:
+            output += f'STDERR: {subprocess_result.stderr}\n'  
+        
+        if not output:
+            return "No output produced"
+        return output
 
-
-
-        with open(target_file, "w") as f:
-            file_content_string = f.write(content)
-
-        return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
     except Exception as e:
-        return f"Error: {e}"       
+        return f"Error: executing Python file: {e}"       
