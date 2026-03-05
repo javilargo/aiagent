@@ -1,4 +1,6 @@
 import os
+from google import genai
+from google.genai import types
 
 def get_file_content(working_directory, file_path):
     try:
@@ -25,3 +27,16 @@ def get_file_content(working_directory, file_path):
     except Exception as e:
         return f"Error: {e}"
 
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Returns content of files in a specified directory relative to the working directory, providing file's internal content",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "directory": types.Schema(
+                type=types.Type.STRING,
+                description="Directory path to list files from, relative to the working directory (default is the working directory itself)",
+            ),
+        },
+    ),
+)
