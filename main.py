@@ -5,6 +5,7 @@ import argparse
 from google.genai import types
 from prompts import system_prompt
 from call_function import available_functions
+from call_function import call_function
 
 def main():
     print("Hello from aiagent!")
@@ -32,9 +33,21 @@ def main():
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
         
     if response.function_calls:
+        function_results = []
         for function_call in response.function_calls:
             # Now function_call is defined for each item in the list!
-            print(f"Calling function: {function_call.name}({function_call.args})")
+            function_call_result = call_function(function_call, verbose=args.verbose)
+            print("Function call finished!") # Temporary debug line
+            if not function_call_result.parts:
+                raise Exception(".parts is empty")
+            if function_call_result.parts[0].function_response == None:
+                raise Exception("parts 0 is None")
+            if function_call_result.parts[0].function_response.response == None:
+                raise Exception(".response field of Function_response is None")
+            function_results.append(function_call_result.parts[0])
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}") 
+            
     else:
         print(response.text)
 
